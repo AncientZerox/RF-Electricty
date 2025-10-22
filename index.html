@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RF to Electricity Converter</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        overflow-x: hidden;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+    /* ===== Cool Glassy Navigation ===== */
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 30px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+        animation: fadeInDown 1s ease-out;
+        margin-top: 15px;
+    }
+
+    .logo {
+        font-size: 1.8em;
+        font-weight: bold;
+        color: #ffd700;
+        text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        letter-spacing: 1px;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 25px;
+    }
+
+    .nav-links a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 1em;
+        position: relative;
+        transition: color 0.3s ease;
+    }
+
+    .nav-links a::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        bottom: -5px;
+        width: 0%;
+        height: 2px;
+        background: #00ffff;
+        transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+        color: #00ffff;
+    }
+
+    .nav-links a:hover::after {
+        width: 100%;
+    }
+
+    .menu-toggle {
+        display: none;
+        font-size: 1.8em;
+        cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+        .nav-links {
+            display: none;
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            flex-direction: column;
+            width: 200px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-links.show {
+            display: flex;
+            animation: fadeInDown 0.4s ease;
+        }
+
+        .menu-toggle {
+            display: block;
+        }
+    }
+
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(50px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === RF Tower & Waves === */
+    .rf-container {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        margin: 50px auto;
+    }
+    .rf-tower {
+        position: absolute;
+        top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px; height: 120px;
+        background: linear-gradient(180deg, #ffd700, #ff8c00);
+        border-radius: 5px; z-index: 10;
+        box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+    }
+    .rf-wave {
+        position: absolute; top: 50%; left: 50%;
+        transform: translate(-50%, -50%);
+        width: 100px; height: 100px;
+        border: 3px solid rgba(0, 255, 255, 0.6);
+        border-radius: 50%;
+        animation: rfEmit 2s ease-out infinite;
+    }
+    .rf-wave:nth-child(2){animation-delay:0.5s;}
+    .rf-wave:nth-child(3){animation-delay:1s;}
+    .rf-wave:nth-child(4){animation-delay:1.5s;}
+    @keyframes rfEmit {
+        0%{width:100px;height:100px;opacity:1;border-width:3px;}
+        100%{width:300px;height:300px;opacity:0;border-width:0;}
+    }
+
+    /* === Energy Flow Section === */
+    .energy-flow {
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap: clamp(20px, 5vw, 50px);
+        margin:60px 0;
+        flex-wrap:wrap;
+        text-align:center;
+    }
+
+    .energy-flow .emoji {
+        font-size: clamp(2em, 6vw, 4em);
+        transition: font-size 0.3s ease;
+    }
+
+    .battery {
+        width: clamp(60px, 12vw, 100px);
+        height: clamp(90px, 18vw, 150px);
+        border:5px solid #00ff00;
+        border-radius:10px;
+        position:relative;
+        background:linear-gradient(to top,#00ff00 0%,#00ff00 70%,transparent 70%);
+        animation:batteryGlow 2s ease-in-out infinite;
+        box-shadow:0 0 40px rgba(0,255,0,0.6);
+        flex-shrink: 0;
+    }
+
+    .battery::before {
+        content:'';
+        position:absolute;
+        top:-clamp(10px, 2vw, 20px);
+        left:30%;
+        width:40%;
+        height:clamp(8px, 1.5vw, 15px);
+        background:#00ff00;
+        border-radius:5px 5px 0 0;
+    }
+
+    @keyframes batteryGlow {
+        0%,100%{box-shadow:0 0 40px rgba(0,255,0,0.6);}
+        50%{box-shadow:0 0 80px rgba(0,255,0,1);}
+    }
+
+    .arrow {
+        font-size: clamp(1.5em, 4vw, 3em);
+        animation:pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%,100%{transform:scale(1);opacity:1;}
+        50%{transform:scale(1.2);opacity:0.7;}
+    }
+
+    /* === Info Cards === */
+    .content-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+        gap:30px;margin:60px 0;
+    }
+
+    .card {
+        background:rgba(255,255,255,0.1);
+        backdrop-filter:blur(10px);
+        border-radius:20px;
+        padding:30px;
+        border:2px solid rgba(255,255,255,0.2);
+        transition:all 0.3s ease;
+        animation:fadeInUp 1s ease-out;
+        margin-top:30px;
+    }
+
+    .card:hover {
+        transform:translateY(-10px);
+        box-shadow:0 20px 40px rgba(0,0,0,0.3);
+        background:rgba(255,255,255,0.15);
+    }
+
+    .card h2 {
+        font-size:1.8em;margin-bottom:20px;
+        color:#ffd700;text-shadow:0 0 10px rgba(255,215,0,0.5);
+    }
+
+    .card ul {list-style:none;}
+    .card li {
+        padding:10px 0 10px 25px;position:relative;line-height:1.6;
+    }
+    .card li::before {
+        content:'⚡';position:absolute;left:0;
+        animation:spark 2s ease-in-out infinite;
+    }
+
+    @keyframes spark {
+        0%,100%{opacity:1;}
+        50%{opacity:0.5;transform:scale(1.2);}
+    }
+
+    footer {
+    margin-top: 60px;
+    text-align: center;
+    padding: 30px 0;
+    background: rgba(255, 255, 255, 0.08);
+    border-top: 2px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    color: #ffd700;
+    font-weight: 600;
+    font-size: 1.1em;
+    letter-spacing: 1px;
+    border-radius: 15px 15px 0 0;
+    box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.3);
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.6), 0 0 20px rgba(0, 255, 255, 0.4);
+    animation: footerGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes footerGlow {
+    0% { text-shadow: 0 0 10px rgba(255, 215, 0, 0.6), 0 0 20px rgba(0, 255, 255, 0.3); }
+    100% { text-shadow: 0 0 20px rgba(255, 215, 0, 1), 0 0 40px rgba(0, 255, 255, 0.8); }
+}
+
+</style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">⚡ RF Energy</div>
+        <div class="menu-toggle" onclick="toggleMenu()">☰</div>
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#concept">Concept</a>
+            <a href="#applications">Applications</a>
+            <a href="#about">About</a>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- 🏠 Home Section -->
+        <section id="home">
+            <div class="rf-container">
+                <div class="rf-wave"></div>
+                <div class="rf-wave"></div>
+                <div class="rf-wave"></div>
+                <div class="rf-wave"></div>
+                <div class="rf-tower"></div>
+            </div>
+
+            <div class="energy-flow">
+                <div><div class="emoji">📡</div><p>RF Waves</p></div>
+                <div class="arrow">→</div>
+                <div class="battery"></div>
+                <div class="arrow">→</div>
+                <div><div class="emoji">💡</div><p>Power</p></div>
+            </div>
+        </section>
+
+        <!-- ⚙️ Concept Section -->
+        <section id="concept">
+            <div class="card">
+                <h2>What is RF to Electricity?</h2>
+                <ul>
+                    <li>Converts radio frequency waves into usable electrical energy</li>
+                    <li>Uses rectenna (rectifying antenna) technology to capture RF signals</li>
+                    <li>Enables wireless power transmission without physical connections</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- 📱 Applications Section -->
+        <section id="applications">
+            <div class="card">
+                <h2>Applications</h2>
+                <ul>
+                    <li>Powering IoT devices and wireless sensors remotely</li>
+                    <li>Charging small electronics like smartwatches and fitness trackers</li>
+                    <li>Emergency backup power systems in remote locations</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ℹ️ About Section -->
+        <section id="about">
+            <div class="card">
+                <h2>About</h2>
+                <ul>
+                    <li>RF Energy harvesting captures ambient radio signals and converts them to power.</li>
+                    <li>This site demonstrates a conceptual model of how rectenna-based systems work.</li>
+                    <li>Built for science demonstration and educational purposes.</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer><p>⚡ Wireless Energy Harvesting Technology ⚡</p></footer>
+
+    </div>
+
+    <script>
+        function toggleMenu() {
+            document.querySelector('.nav-links').classList.toggle('show');
+        }
+
+        // ✅ Smooth scrolling effect
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                document.querySelector('.nav-links').classList.remove('show');
+            });
+        });
+    </script>
+
+</body>
+
